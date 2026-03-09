@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repaso: Relatividad Lingüística</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0c1a;
+    --surface: #181528;
+    --surface2: #211d38;
+    --accent1: #c084fc;
+    --accent2: #f472b6;
+    --accent3: #38bdf8;
+    --text: #f1eeff;
+    --text-muted: #9b93c4;
+    --correct: #4ade80;
+    --wrong: #f87171;
+    --border: rgba(192,132,252,0.18);
+    --glow: 0 0 32px rgba(192,132,252,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 10% 20%, rgba(192,132,252,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 80%, rgba(56,189,248,0.07) 0%, transparent 60%);
+  }
+
+  /* ── CANVAS CONFETTI ── */
+  #confetti-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+    animation: fadeIn 0.5s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── INTRO ── */
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 3.5rem;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--glow);
+  }
+  .intro-card .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 1rem;
+  }
+  .intro-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .intro-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+  .input-wrap {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .input-wrap label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 0.5rem;
+    text-align: left;
+  }
+  .input-wrap input {
+    width: 100%;
+    padding: 0.85rem 1.2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-wrap input:focus {
+    border-color: var(--accent1);
+    box-shadow: 0 0 0 3px rgba(192,132,252,0.15);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2.2rem;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border: none;
+    border-radius: 50px;
+    color: #0e0c1a;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(192,132,252,0.35);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── GAME ── */
+  #screen-game {
+    padding: 1.5rem;
+    justify-content: flex-start;
+    padding-top: 2rem;
+  }
+  .game-header {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .game-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--accent1);
+  }
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .score-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .score-pill span { color: var(--text); font-weight: 600; }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  @media (max-width: 700px) {
+    .columns { grid-template-columns: 1fr; }
+    .intro-card { padding: 2rem 1.5rem; }
+  }
+
+  .col-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+    padding-left: 0.3rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s, box-shadow 0.2s;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    position: relative;
+    user-select: none;
+  }
+  .card:hover:not(.matched):not(.wrong-flash) {
+    border-color: var(--accent1);
+    background: var(--surface2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(192,132,252,0.15);
+  }
+  .card.selected {
+    border-color: var(--accent1);
+    background: rgba(192,132,252,0.12);
+    box-shadow: 0 0 0 3px rgba(192,132,252,0.2);
+  }
+  .card.matched {
+    border-color: var(--correct);
+    background: rgba(74,222,128,0.08);
+    cursor: default;
+    opacity: 0.75;
+  }
+  .card.matched::after {
+    content: '✓';
+    position: absolute;
+    top: 0.6rem; right: 0.8rem;
+    color: var(--correct);
+    font-size: 1rem;
+  }
+  .card.wrong-flash {
+    border-color: var(--wrong);
+    background: rgba(248,113,113,0.12);
+    animation: shake 0.35s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    60%      { transform: translateX(6px); }
+  }
+
+  .term-card {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent1);
+  }
+  .def-card { color: var(--text); }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 1100px;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── RESULT ── */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 3.5rem;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--glow);
+    animation: popIn 0.5s cubic-bezier(.17,.67,.3,1.4);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .result-card .big-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .result-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .result-card p { color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6; }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .stat-box .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent1);
+  }
+  .stat-box .lbl {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 0.5rem;
+  }
+  .btn-secondary:hover { border-color: var(--accent1); background: rgba(192,132,252,0.08); }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-card">
+    <div class="eyebrow">Actividad de Repaso</div>
+    <h1>Relatividad Lingüística</h1>
+    <p>Relaciona cada término con su definición correcta. ¡Pon a prueba tus conocimientos!</p>
+    <div class="input-wrap">
+      <label for="student-name">Tu nombre</label>
+      <input type="text" id="student-name" placeholder="Escribe tu nombre aquí…" maxlength="40" />
+    </div>
+    <button class="btn-primary" onclick="startGame()">
+      Comenzar juego →
+    </button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <h2 id="greeting">¡Hola!</h2>
+    <div class="score-bar">
+      <div class="score-pill">Correctas: <span id="correct-count">0</span></div>
+      <div class="score-pill">Intentos: <span id="attempt-count">0</span></div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="columns">
+    <div>
+      <div class="col-label">Términos</div>
+      <div id="terms-col"></div>
+    </div>
+    <div>
+      <div class="col-label">Definiciones</div>
+      <div id="defs-col"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-card">
+    <div class="big-emoji" id="result-emoji">🎉</div>
+    <h2 id="result-title">¡Excelente!</h2>
+    <p id="result-msg"></p>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num" id="res-correct">0</div><div class="lbl">Correctas</div></div>
+      <div class="stat-box"><div class="num" id="res-attempts">0</div><div class="lbl">Intentos</div></div>
+    </div>
+    <button class="btn-primary" onclick="restartGame()">Jugar de nuevo</button>
+    <br>
+    <button class="btn-secondary" onclick="showScreen('screen-intro')">Cambiar jugador</button>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { term: "Relatividad lingüística", def: "La lengua influye en cómo los hablantes perciben, categorizan y describen la realidad." },
+  { term: "Determinismo lingüístico (versión fuerte)", def: "Postura que afirma que el idioma determina completamente el pensamiento." },
+  { term: "Relatividad lingüística débil", def: "Idea de que el idioma influye en la cognición sin limitarla totalmente." },
+  { term: "Universalismo cognitivo", def: "Perspectiva que sostiene que las capacidades cognitivas humanas son universales independientemente del idioma." },
+  { term: "Críticas a Sapir-Whorf", def: "Argumentos que señalan que la lengua influye en el pensamiento pero no lo determina." },
+  { term: "Lengua y categorización conceptual", def: "Los idiomas clasifican la realidad en categorías que guían la interpretación del mundo." },
+  { term: "Tiempo gramatical", def: "Forma lingüística que organiza los eventos según pasado, presente o futuro." },
+  { term: "Aspecto gramatical", def: "Indica cómo se desarrolla una acción (terminada, en proceso, repetida)." },
+  { term: "Evidencialidad", def: "Marcadores lingüísticos que indican la fuente de la información (vista, escuchada, inferida)." },
+  { term: "Modo gramatical", def: "Expresa actitud del hablante ante la acción (certeza, posibilidad, deseo)." },
+  { term: "Sistema de referencia espacial", def: "Formas lingüísticas que describen el espacio según perspectivas culturales." },
+  { term: "Marcadores de certeza", def: "Elementos gramaticales que indican grado de seguridad sobre una afirmación." },
+];
+
+let studentName = "";
+let shuffledDefs = [];
+let selectedTerm = null;
+let selectedDef  = null;
+let correctCount = 0;
+let attemptCount = 0;
+let matched = new Set();
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  const nameInput = document.getElementById('student-name').value.trim();
+  studentName = nameInput || "Estudiante";
+  correctCount = 0;
+  attemptCount = 0;
+  matched = new Set();
+  selectedTerm = null;
+  selectedDef  = null;
+  shuffledDefs = shuffle(DATA.map((_, i) => i));
+  document.getElementById('greeting').textContent = `¡Hola, ${studentName}!`;
+  renderCards();
+  updateStats();
+  showScreen('screen-game');
+}
+
+function renderCards() {
+  const termsCol = document.getElementById('terms-col');
+  const defsCol  = document.getElementById('defs-col');
+  termsCol.innerHTML = '';
+  defsCol.innerHTML  = '';
+
+  DATA.forEach((item, i) => {
+    const t = document.createElement('div');
+    t.className = 'card term-card';
+    t.dataset.idx = i;
+    t.textContent = item.term;
+    t.onclick = () => selectTerm(i, t);
+    termsCol.appendChild(t);
+  });
+
+  shuffledDefs.forEach(defIdx => {
+    const d = document.createElement('div');
+    d.className = 'card def-card';
+    d.dataset.idx = defIdx;
+    d.textContent = DATA[defIdx].def;
+    d.onclick = () => selectDef(defIdx, d);
+    defsCol.appendChild(d);
+  });
+}
+
+function selectTerm(idx, el) {
+  if (matched.has(idx)) return;
+  clearTermSelections();
+  el.classList.add('selected');
+  selectedTerm = { idx, el };
+  tryMatch();
+}
+
+function selectDef(idx, el) {
+  if (matched.has(idx)) return;
+  clearDefSelections();
+  el.classList.add('selected');
+  selectedDef = { idx, el };
+  tryMatch();
+}
+
+function clearTermSelections() {
+  document.querySelectorAll('#terms-col .card.selected').forEach(c => c.classList.remove('selected'));
+}
+function clearDefSelections() {
+  document.querySelectorAll('#defs-col .card.selected').forEach(c => c.classList.remove('selected'));
+}
+
+function tryMatch() {
+  if (!selectedTerm || !selectedDef) return;
+  attemptCount++;
+
+  const tIdx = selectedTerm.idx;
+  const dIdx = selectedDef.idx;
+  const tEl  = selectedTerm.el;
+  const dEl  = selectedDef.el;
+
+  selectedTerm = null;
+  selectedDef  = null;
+
+  if (tIdx === dIdx) {
+    // Correct!
+    correctCount++;
+    matched.add(tIdx);
+    tEl.classList.remove('selected');
+    dEl.classList.remove('selected');
+    tEl.classList.add('matched');
+    dEl.classList.add('matched');
+    updateStats();
+    if (matched.size === DATA.length) {
+      setTimeout(showResult, 600);
+    }
+  } else {
+    // Wrong
+    tEl.classList.remove('selected');
+    dEl.classList.remove('selected');
+    tEl.classList.add('wrong-flash');
+    dEl.classList.add('wrong-flash');
+    setTimeout(() => {
+      tEl.classList.remove('wrong-flash');
+      dEl.classList.remove('wrong-flash');
+    }, 500);
+    updateStats();
+  }
+}
+
+function updateStats() {
+  document.getElementById('correct-count').textContent = correctCount;
+  document.getElementById('attempt-count').textContent  = attemptCount;
+  const pct = (matched.size / DATA.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function showResult() {
+  document.getElementById('res-correct').textContent  = correctCount;
+  document.getElementById('res-attempts').textContent = attemptCount;
+  const perfect = correctCount === DATA.length && attemptCount === DATA.length;
+  if (perfect) {
+    document.getElementById('result-emoji').textContent = '🏆';
+    document.getElementById('result-title').textContent = `¡Perfecto, ${studentName}!`;
+    document.getElementById('result-msg').textContent   = '¡Relacionaste todos los conceptos correctamente sin ningún error! Dominas el tema de Relatividad Lingüística.';
+    launchConfetti();
+  } else if (correctCount === DATA.length) {
+    document.getElementById('result-emoji').textContent = '🎉';
+    document.getElementById('result-title').textContent = `¡Lo lograste, ${studentName}!`;
+    document.getElementById('result-msg').textContent   = `Completaste todos los pares con ${attemptCount} intentos. ¡Buen trabajo! Sigue repasando para mejorar tu precisión.`;
+    launchConfetti();
+  } else {
+    document.getElementById('result-emoji').textContent = '📚';
+    document.getElementById('result-title').textContent = `Buen esfuerzo, ${studentName}`;
+    document.getElementById('result-msg').textContent   = `Completaste ${correctCount} de ${DATA.length} pares. ¡Sigue estudiando, lo lograrás!`;
+  }
+  showScreen('screen-result');
+}
+
+function restartGame() {
+  startGame();
+}
+
+// ── CONFETTI ──
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors  = ['#c084fc','#f472b6','#38bdf8','#4ade80','#fbbf24','#fb7185'];
+  const pieces  = Array.from({ length: 160 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    r: Math.random() * 7 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    vx: (Math.random() - 0.5) * 3,
+    vy: Math.random() * 4 + 2,
+    angle: Math.random() * 360,
+    spin:  (Math.random() - 0.5) * 8,
+    shape: Math.random() < 0.5 ? 'rect' : 'circle',
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.angle * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 220);
+      if (p.shape === 'rect') ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      else { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      p.x += p.vx; p.y += p.vy; p.angle += p.spin;
+    });
+    frame++;
+    if (frame < 240) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+// Allow Enter key on name input
+document.getElementById('student-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startGame();
+});
+</script>
+</body>
+</html>
